@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jillian's Puppy Toys</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Pacifico&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Nunito', 'Microsoft YaHei', sans-serif;
+      background: #FDF0F8;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 15% 15%, rgba(255,182,240,0.35) 0%, transparent 45%),
+        radial-gradient(ellipse at 85% 85%, rgba(182,200,255,0.35) 0%, transparent 45%),
+        radial-gradient(ellipse at 85% 15%, rgba(255,235,182,0.3) 0%, transparent 40%),
+        radial-gradient(ellipse at 15% 85%, rgba(182,255,220,0.28) 0%, transparent 40%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* ===== FLOATING PARTICLES ===== */
+    .particle {
+      position: fixed;
+      pointer-events: none;
+      animation: floatUp linear infinite;
+      opacity: 0;
+      z-index: 0;
+      font-size: 1.3rem;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(105vh) rotate(0deg);   opacity: 0; }
+      6%   { opacity: 0.75; }
+      94%  { opacity: 0.75; }
+      100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      text-align: center;
+      padding: 52px 20px 32px;
+      position: relative;
+      z-index: 1;
+    }
+    .header-paws {
+      font-size: 1.6rem;
+      letter-spacing: 6px;
+      margin-bottom: 10px;
+      display: inline-block;
+      animation: sway 3s ease-in-out infinite;
+    }
+    @keyframes sway {
+      0%,100% { transform: rotate(-6deg); }
+      50%      { transform: rotate(6deg); }
+    }
+    .title {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(2rem, 5.5vw, 4.8rem);
+      background: linear-gradient(135deg, #FF6BAE 0%, #A855F7 45%, #3B82F6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(3px 3px 6px rgba(168,85,247,0.25));
+      margin-bottom: 10px;
+      animation: bounce 2.5s ease-in-out infinite;
+    }
+    @keyframes bounce {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-7px); }
+    }
+    .subtitle { font-size: 1.1rem; color: #9B6BB0; font-weight: 800; letter-spacing: .06em; margin-bottom: 5px; }
+    .tagline  { font-size: 0.88rem; color: #C4A0D0; margin-bottom: 18px; }
+    .series-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, #FF6BAE, #A855F7);
+      color: white; padding: 8px 26px; border-radius: 50px;
+      font-size: 0.82rem; font-weight: 800; letter-spacing: .05em;
+      box-shadow: 0 4px 18px rgba(168,85,247,0.35);
+    }
+
+    /* ===== GRID ===== */
+    .grid {
+      max-width: 1080px;
+      margin: 28px auto 64px;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ===== CARD ===== */
+    .card {
+      background: white;
+      border-radius: 26px;
+      padding: 20px 14px 18px;
+      text-align: center;
+      box-shadow: 0 5px 22px rgba(0,0,0,0.07);
+      transition: all 0.32s cubic-bezier(0.175,0.885,0.32,1.275);
+      position: relative;
+      overflow: hidden;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .card::after {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 5px;
+      background: var(--c);
+      border-radius: 26px 26px 0 0;
+    }
+    .card:hover {
+      transform: translateY(-11px) rotate(-1.2deg);
+      box-shadow: 0 22px 55px rgba(0,0,0,0.13);
+      border-color: var(--c);
+    }
+    .card.hidden-card {
+      background: linear-gradient(148deg, #140830 0%, #2A1055 100%);
+      border-color: rgba(255,215,0,0.4);
+    }
+    .card.hidden-card::after {
+      background: linear-gradient(90deg, #FFD700, #FF69B4, #A855F7, #FFD700);
+      background-size: 200% 100%;
+      animation: shimmer-bar 3s linear infinite;
+    }
+    @keyframes shimmer-bar {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .card.hidden-card:hover {
+      border-color: #FFD700;
+      box-shadow: 0 22px 55px rgba(255,215,0,0.25);
+      transform: translateY(-11px) rotate(1.2deg);
+    }
+
+    .num {
+      position: absolute; top: 13px; left: 15px;
+      font-size: 0.7rem; font-weight: 900;
+      color: var(--c); opacity: 0.55;
+    }
+    .hidden-card .num { color: #FFD700; opacity: 0.75; }
+
+    .hidden-badge {
+      position: absolute; top: 11px; right: 11px;
+      background: linear-gradient(135deg, #FFD700, #FF8C00);
+      color: #1A0830; font-size: 0.6rem; font-weight: 900;
+      padding: 3px 10px; border-radius: 20px; letter-spacing: .12em;
+      animation: pulse-badge 2s ease-in-out infinite;
+    }
+    @keyframes pulse-badge {
+      0%,100% { transform: scale(1); opacity: 1; }
+      50%      { transform: scale(1.05); opacity: 0.85; }
+    }
+
+    .svg-wrap {
+      width: 155px; height: 180px;
+      margin: 6px auto 10px;
+    }
+    .svg-wrap svg {
+      width: 100%; height: 100%;
+      filter: drop-shadow(0 5px 10px rgba(0,0,0,0.1));
+      transition: transform 0.3s ease;
+    }
+    .card:hover .svg-wrap svg { transform: scale(1.06) rotate(2deg); }
+
+    .name-en {
+      font-size: 1rem; font-weight: 900;
+      color: var(--c); line-height: 1.2;
+    }
+    .hidden-card .name-en { color: #FFD700; }
+
+    .name-zh {
+      font-size: 0.82rem; font-weight: 700;
+      color: #999; margin: 2px 0 9px;
+    }
+    .hidden-card .name-zh { color: #C4B5E0; }
+
+    .tags {
+      display: flex; flex-wrap: wrap;
+      gap: 4px; justify-content: center;
+    }
+    .tag {
+      font-size: 0.63rem; font-weight: 800;
+      padding: 3px 9px; border-radius: 20px;
+    }
+    .sweet { background: #FFE8F5; color: #FF6BAE; }
+    .cool  { background: #EDE8FF; color: #8B5CF6; }
+    .hidden-card .sweet { background: rgba(255,105,180,0.15); color: #FF90C0; }
+    .hidden-card .cool  { background: rgba(255,215,0,0.15);   color: #FFD700; }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      text-align: center; padding: 28px 20px;
+      color: #C4A0D0; font-size: 0.8rem; font-weight: 600;
+      position: relative; z-index: 1;
+    }
+
+    @media (max-width: 720px) { .grid { grid-template-columns: repeat(2,1fr); gap: 14px; } }
+    @media (max-width: 480px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<!-- Floating particles -->
+<div class="particle" style="left:4%;  animation-duration:9s;  animation-delay:0s">🐾</div>
+<div class="particle" style="left:13%; animation-duration:12s; animation-delay:2s">⭐</div>
+<div class="particle" style="left:22%; animation-duration:8s;  animation-delay:4s">🎀</div>
+<div class="particle" style="left:33%; animation-duration:14s; animation-delay:1s">✨</div>
+<div class="particle" style="left:44%; animation-duration:10s; animation-delay:3s">🐾</div>
+<div class="particle" style="left:55%; animation-duration:7s;  animation-delay:5s">🌟</div>
+<div class="particle" style="left:66%; animation-duration:11s; animation-delay:2s">🎵</div>
+<div class="particle" style="left:77%; animation-duration:9s;  animation-delay:6s">🎀</div>
+<div class="particle" style="left:86%; animation-duration:13s; animation-delay:1s">⭐</div>
+<div class="particle" style="left:94%; animation-duration:8s;  animation-delay:3s">✨</div>
+
+<!-- ===== HEADER ===== -->
+<header class="header">
+  <div class="header-paws">🐾 🐾 🐾</div>
+  <h1 class="title">Jillian's Puppy Toys</h1>
+  <p class="subtitle">Golden Cool · 金毛甜酷派对系列</p>
+  <p class="tagline">表面乖巧，暗藏叛逆 · Sweet &amp; Cool</p>
+  <span class="series-pill">✦ 8 常规款 + 1 隐藏款 ✦</span>
+</header>
+
+<!-- ===== GRID ===== -->
+<main class="grid">
+
+  <!-- ① Max · 派对叛逆者 -->
+  <div class="card" style="--c:#FF6BAE">
+    <span class="num">No.01</span>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 180 215" xmlns="http://www.w3.org/2000/svg">
+        <!-- Party hat (pink-blue striped) -->
+        <polygon points="90,4 62,58 118,58" fill="#FF6BAE"/>
+        <line x1="76,31" y1="31" x2="104" y2="31" stroke="white" stroke-width="3" opacity="0.5"/>
+        <line x1="69" y1="44" x2="111" y2="44" stroke="#87CEEB" stroke-width="3" opacity="0.5"/>
+        <ellipse cx="90" cy="58" rx="28" ry="6" fill="#FF9ED0"/>
+        <circle cx="90" cy="4" r="7" fill="#FFF5FA"/>
+        <line x1="72" y1="22" x2="63" y2="34" stroke="#87CEEB" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="108" y1="22" x2="117" y2="34" stroke="#FFF9A0" stroke-width="2.5" stroke-linecap="round"/>
+
+        <!-- Ears -->
+        <ellipse cx="44" cy="106" rx="26" ry="37" fill="#B87220" transform="rotate(-14,44,106)"/>
+        <ellipse cx="136" cy="106" rx="26" ry="37" fill="#B87220" transform="rotate(14,136,106)"/>
+        <ellipse cx="44" cy="106" rx="17" ry="26" fill="#E0A060" transform="rotate(-14,44,106)"/>
+        <ellipse cx="136" cy="106" rx="17" ry="26" fill="#E0A060" transform="rotate(14,136,106)"/>
+
+        <!-- Head -->
+        <circle cx="90" cy="110" r="60" fill="#D4942A"/>
+
+        <!-- Muzzle -->
+        <ellipse cx="90" cy="128" rx="32" ry="23" fill="#E8C07A"/>
+
+        <!-- Leather jacket body -->
+        <ellipse cx="90" cy="185" rx="46" ry="30" fill="#D4942A"/>
+        <rect x="58" y="160" width="64" height="44" rx="11" fill="#1A1A1A"/>
+        <line x1="90" y1="162" x2="90" y2="204" stroke="#333" stroke-width="1.8"/>
+        <!-- Dog tag -->
+        <line x1="90" y1="152" x2="90" y2="161" stroke="#B0B0B0" stroke-width="1.8"/>
+        <rect x="83" y="157" width="14" height="10" rx="2.5" fill="#C8C8C8"/>
+        <!-- Collar studs -->
+        <circle cx="66" cy="154" r="2.5" fill="#C8C8C8"/>
+        <circle cx="78" cy="152" r="2.5" fill="#C8C8C8"/>
+        <circle cx="102" cy="152" r="2.5" fill="#C8C8C8"/>
+        <circle cx="114" cy="154" r="2.5" fill="#C8C8C8"/>
+
+        <!-- Eyes -->
+        <circle cx="72" cy="104" r="12" fill="#2D1A0F"/>
+        <circle cx="108" cy="104" r="12" fill="#2D1A0F"/>
+        <circle cx="76" cy="100" r="4.5" fill="white"/>
+        <circle cx="112" cy="100" r="4.5" fill="white"/>
+        <circle cx="77" cy="99" r="1.8" fill="#2D1A0F"/>
+        <circle cx="113" cy="99" r="1.8" fill="#2D1A0F"/>
+
+        <!-- Nose -->
+        <ellipse cx="90" cy="121" rx="10" ry="7" fill="#1A0D08"/>
+        <ellipse cx="88" cy="119" rx="3.5" ry="2.5" fill="rgba(255,255,255,0.3)"/>
+
+        <!-- Tongue (big and happy) -->
+        <path d="M81,130 Q90,145 99,130" fill="#E87A8A"/>
+        <line x1="90" y1="130" x2="90" y2="145" stroke="#C05870" stroke-width="2"/>
+
+        <!-- Legs -->
+        <rect x="60" y="202" width="22" height="18" rx="9" fill="#B87220"/>
+        <rect x="98" y="202" width="22" height="18" rx="9" fill="#B87220"/>
+
+        <!-- Candle prop (right) -->
+        <rect x="116" y="170" width="11" height="32" rx="3.5" fill="#FFF9A0"/>
+        <rect x="119" y="164" width="5" height="9" rx="1.5" fill="#E0D000"/>
+        <ellipse cx="121.5" cy="162" rx="5" ry="7" fill="#FF8C00"/>
+        <ellipse cx="121.5" cy="165" rx="3" ry="4" fill="#FFD700"/>
+        <text x="117" y="190" font-size="9" font-weight="900" fill="#FF6BAE" font-family="Nunito, Arial">3</text>
+      </svg>
+    </div>
+    <div class="name-en">Max</div>
+    <div class="name-zh">派对叛逆者 · The Birthday Rebel</div>
+    <div class="tags">
+      <span class="tag sweet">🎂 粉蓝生日帽</span>
+      <span class="tag cool">🖤 机车皮衣</span>
+    </div>
+  </div>
+
+  <!-- ② Finn · 赛博玩家 -->
+  <div class="card" style="--c:#00B4D8">
+    <span class="num">No.02</span>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 180 215" xmlns="http://www.w3.org/2000/svg">
+        <!-- Cat-ear cyberpunk headphones -->
+        <path d="M36,95 Q90,48 144,95" fill="none" stroke="#1A1A2E" stroke-width="8" stroke-linecap="round"/>
+        <!-- Cat ear spikes -->
+        <polygon points="26,80 18,58 38,72" fill="#1A1A2E"/>
+        <polygon points="30,79 24,63 36,73" fill="#00B4D8" opacity="0.9"/>
+        <polygon points="154,80 162,58 142,72" fill="#1A1A2E"/>
+        <polygon points="150,79 156,63 144,73" fill="#00B4D8" opacity="0.9"/>
+        <!-- Ear cups -->
+        <ellipse cx="36" cy="100" rx="18" ry="20" fill="#1A1A2E"/>
+        <ellipse cx="144" cy="100" rx="18" ry="20" fill="#1A1A2E"/>
+        <ellipse cx="36" cy="100" rx="12" ry="14" fill="#00B4D8" opacity="0.85"/>
+        <ellipse cx="144" cy="100" rx="12" ry="14" fill="#00B4D8" opacity="0.85"/>
+        <ellipse cx="36" cy="100" rx="18" ry="20" fill="none" stroke="#00E5FF" stroke-width="2.5" opacity="0.5"/>
+        <ellipse cx="144" cy="100" rx="18" ry="20" fill="none" stroke="#00E5FF" stroke-width="2.5" opacity="0.5"/>
+
+        <!-- Ears -->
+        <ellipse cx="44" cy="106" rx="26" ry="37" fill="#B87220" transform="rotate(-14,44,106)"/>
+        <ellipse cx="136" cy="106" rx="26" ry="37" fill="#B87220" transform="rotate(14,136,106)"/>
+        <ellipse cx="44" cy="106" rx="17" ry="26" fill="#E0A060" transform="rotate(-14,44,106)"/>
+        <ellipse cx="136" cy="106" rx="17" ry="26" fill="#E0A060" transform="rotate(14,136,106)"/>
+
+        <!-- Head -->
+        <circle cx="90" cy="108" r="59" fill="#D4942A"/>
+
+        <!-- Muzzle -->
+        <ellipse cx="90" cy="126" rx="32" ry="22" fill="#E8C07A"/>
+
+        <!-- Cyber eye glow rings -->
+        <circle cx="72" cy="104" r="14" fill="none" stroke="#00B4D8" stroke-width="2" opacity="0.5"/>
+        <circle cx="108" cy="104" r="14" fill="none" stroke="#00B4D8" stroke-width="2" opacity="0.5"/>
+
+        <!-- Eyes -->
+        <circle cx="72" cy="104" r="12" fill="#2D1A0F"/>
+        <circle cx="108" cy="104" r="12" fill="#2D1A0F"/>
+        <circle cx="76" cy="100" r="4.5" fill="white"/>
+        <circle cx="112" cy="100" r="4.5" fill="white"/>
+
+        <!-- Nose -->
+        <ellipse cx="90" cy="119" rx="10" ry="7" fill="#1A0D08"/>
+
+        <!-- Tongue -->
+        <path d="M81,128 Q90,142 99,128" fill="#E87A8A"/>
+        <line x1="90" y1="128" x2="90" y2="142" stroke="#C05870" stroke-width="2"/>
+
+        <!-- Body + transparent vest -->
+        <ellipse cx="90" cy="185" rx="46" ry="30" fill="#D4942A"/>
+        <rect x="60" y="160" width="60" height="44" rx="10" fill="rgba(0,180,216,0.12)" stroke="#00B4D8" stroke-width="2"/>
+        <line x1="90" y1="160" x2="90" y2="204" stroke="#00B4D8" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+        <!-- Blue whale plush (hugged on right) -->
+        <ellipse cx="138" cy="182" rx="28" ry="16" fill="#5BBFD8" transform="rotate(-18,138,182)"/>
+        <ellipse cx="124" cy="172" rx="10" ry="14" fill="#5BBFD8" transform="rotate(-30,124,172)"/>
+        <!-- Whale tail -->
+        <path d="M153,176 Q166,166 162,178 Q170,167 165,183" fill="#5BBFD8"/>
+        <!-- Whale eye -->
+        <circle cx="130" cy="170" r="3.5" fill="#1A3A50"/>
+        <circle cx="131.5" cy="168.5" r="1.2" fill="white"/>
+        <!-- Whale mouth -->
+        <path d="M124,176 Q129,180 134,176" fill="none" stroke="#1A3A50" stroke-width="1.8"/>
+        <!-- Arm hugging whale -->
+        <path d="M115,172 Q122,178 133,183" fill="none" stroke="#D4942A" stroke-width="9" stroke-linecap="round"/>
+
+        <!-- Legs -->
+        <rect x="60" y="204" width="22" height="16" rx="8" fill="#B87220"/>
+        <rect x="98" y="204" width="22" height="16" rx="8" fill="#B87220"/>
+      </svg>
+    </div>
+    <div class="name-en">Finn</div>
+    <div class="name-zh">赛博玩家 · Cyber Gamer</div>
+    <div class="tags">
+      <span class="tag sweet">🐋 蓝色鲸鱼公仔</span>
+      <span class="tag cool">🎧 猫耳赛博耳机</span>
+    </div>
+  </div>
+
+  <!-- ③ Leo · 滑板少年 -->
+  <div class="card" style="--c:#9B59B6">
+    <span class="num">No.03</span>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 180 215" xmlns="http://www.w3.org/2000/svg">
+        <!-- Ears -->
+        <ellipse cx="44" cy="110" rx="26" ry="37" fill="#B87220" transform="rotate(-14,44,110)"/>
+        <ellipse cx="136" cy="110" rx="26" ry="37" fill="#B87220" transform="rotate(14,136,110)"/>
+        <ellipse cx="44" cy="110" rx="17" ry="26" fill="#E0A060" transform="rotate(-14,44,110)"/>
+        <ellipse cx="136" cy="110" rx="17" ry="26" fill="#E0A060" transform="rotate(14,136,110)"/>
+
+        <!-- Head -->
+        <circle cx="90" cy="112" r="59" fill="#D4942A"/>
+
+        <!-- Black beanie (covers top of head) -->
+        <ellipse cx="90" cy="70" rx="56" ry="24" fill="#1C1C1C"/>
+        <rect x="34" y="57" width="112" height="28" rx="6" fill="#1C1C1C"/>
+        <!-- Beanie rib band -->
+        <rect x="34" y="75" width="112" height="10" rx="4" fill="#2A2A2A"/>
+        <!-- Pompom -->
+        <circle cx="90" cy="45" r="12" fill="#3A3A3A"/>
+        <circle cx="90" cy="47" r="9" fill="#2C2C2C"/>
+
+        <!-- Studded collar -->
+        <rect x="58" y="158" width="64" height="11" rx="5.5" fill="#2A2A2A"/>
+        <circle cx="68" cy="163" r="3" fill="#C0C0C0"/>
+        <circle cx="80" cy="163" r="3" fill="#C0C0C0"/>
+        <circle cx="90" cy="163" r="3" fill="#C0C0C0"/>
+        <circle cx="100" cy="163" r="3" fill="#C0C0C0"/>
+        <circle cx="112" cy="163" r="3" fill="#C0C0C0"/>
+
+        <!-- Muzzle -->
+        <ellipse cx="90" cy="130" rx="32" ry="23" fill="#E8C07A"/>
+
+        <!-- Eyes -->
+        <circle cx="72" cy="108" r="12" fill="#2D1A0F"/>
+        <circle cx="108" cy="108" r="12" fill="#2D1A0F"/>
+        <circle cx="76" cy="104" r="4.5" fill="white"/>
+        <circle cx="112" cy="104" r="4.5" fill="white"/>
+        <circle cx="77" cy="103" r="1.8" fill="#2D1A0F"/>
+        <circle cx="113" cy="103" r="1.8" fill="#2D1A0F"/>
+
+        <!-- Nose -->
+        <ellipse cx="90" cy="123" rx="10" ry="7" fill="#1A0D08"/>
+
+        <!-- Tongue -->
+        <path d="M81,132 Q90,146 99,132" fill="#E87A8A"/>
+        <line x1="90" y1="132" x2="90" y2="146" stroke="#C05870" stroke-width="2"/>
+
+        <!-- Body: purple oversize hoodie -->
+        <ellipse cx="90" cy="188" rx="47" ry="30" fill="#8E44AD"/>
+        <!-- Hoodie pocket -->
+        <rect x="70" y="188" width="40" height="20" rx="9" fill="#7D3C98"/>
+        <!-- Bow-shaped hoodie strings -->
+        <path d="M80,170 Q75,175 70,178 Q75,182 80,178 Q78,174 80,170 Z" fill="#C39BD3"/>
+        <path d="M100,170 Q105,175 110,178 Q105,182 100,178 Q102,174 100,170 Z" fill="#C39BD3"/>
+        <line x1="80" y1="170" x2="100" y2="170" stroke="#C39BD3" stroke-width="2.5"/>
+
+        <!-- Skateboard (held to side) -->
+        <rect x="116" y="168" width="56" height="22" rx="8" fill="#7B3F00"/>
+        <!-- Graffiti on board -->
+        <text x="119" y="182" font-size="7.5" fill="#FF6BAE" font-weight="900" font-family="Nunito,Arial">GOLDEN</text>
+        <!-- Translucent pink wheels -->
+        <circle cx="125" cy="191" r="8" fill="rgba(255,105,180,0.7)" stroke="#FF69B4" stroke-width="2"/>
+        <circle cx="163" cy="191" r="8" fill="rgba(255,105,180,0.7)" stroke="#FF69B4" stroke-width="2"/>
+        <!-- Paw on board -->
+        <circle cx="116" cy="176" r="8" fill="#D4942A"/>
+
+        <!-- Legs -->
+        <rect x="60" y="207" width="22" height="15" rx="7" fill="#7D3C98"/>
+        <rect x="98" y="207" width="22" height="15" rx="7" fill="#7D3C98"/>
+      </svg>
+    </div>
+    <div class="name-en">Leo</div>
+    <div class="name-zh">滑板少年 · Skate Boy</div>
+    <div class="tags">
+      <span class="tag sweet">💜 香芋紫蝴蝶结卫衣</span>
+      <span class="tag cool">🛹 果冻粉轮滑板</span>
+    </div>
+  </div>
+
+  <!-- ④ Rex · 摇滚主唱 -->
+  <div class="card" style="--c:#FF4757">
+    <span class="num">No.04</span>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 180 215" xmlns="http://www.w3.org/2000/svg">
+        <!-- Ears -->
+        <ellipse cx="44" cy="106" rx="26" ry="37" fill="#B87220" transform="rotate(-14,44,106)"/>
+        <ellipse cx="136" cy="106" rx="26" ry="37" fill="#B87220" transform="rotate(14,136,106)"/>
+        <ellipse cx="44" cy="106" rx="17" ry="26" fill="#E0A060" transform="rotate(-14,44,106)"/>
+        <ellipse cx="136" cy="106" rx="17" ry="26" fill="#E0A060" transform="rotate(14,136,106)"/>
+
+        <!-- Head -->
+        <circle cx="90" cy="108" r="60" fill="#D4942A"/>
+
+        <!-- Heart-shaped pink sunglasses -->
+        <!-- Left heart -->
+        <path d="M55,95 Q55,82 66,82 Q77,82 77,95 Q77,103 66,111 Q55,103 55,95 Z" fill="#FF69B4"/>
+        <!-- Right heart -->
+        <path d="M103,95 Q103,82 114,82 Q125,82 125,95 Q125,103 114,111 Q103,103 103,95 Z" fill="#FF69B4"/>
+        <!-- Bridge -->
+        <line x1="77" y1="90" x2="103" y2="90" stroke="#FF1493" stroke-width="2.8"/>
+        <!-- Side pieces -->
+        <line x1="35" y1="94" x2="55" y2="92" stroke="#FF1493" stroke-width="2.2"/>
+        <line x1="125" y1="92" x2="145" y2="94" stroke="#FF1493" stroke-width="2.2"/>
+        <!-- Shine -->
+        <path d="M60,91 Q64,87 68,90" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M108,91 Q112,87 116,90" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2" stroke-linecap="round"/>
+
+        <!-- Muzzle -->
+        <ellipse cx="90" cy="126" rx="32" ry="23" fill="#E8C07A"/>
+
+        <!-- Nose -->
+        <ellipse cx="90" cy="119" rx="10" ry="7" fill="#1A0D08"/>
+
+        <!-- Tongue -->
+        <path d="M81,128 Q90,143 99,128" fill="#E87A8A"/>
+        <line x1="90" y1="128" x2="90" y2="143" stroke="#C05870" stroke-width="2"/>
+
+        <!-- Body: distressed denim vest -->
+        <ellipse cx="90" cy="187" rx="47" ry="30" fill="#D4942A"/>
+        <rect x="58" y="162" width="64" height="44" rx="10" fill="#4A6FA5"/>
+        <!-- Lapels -->
+        <path d="M90,162 L70,175 L58,168" fill="#3A5F95"/>
+        <path d="M90,162 L110,175 L122,168" fill="#3A5F95"/>
+        <!-- Skull text on chest -->
+        <text x="72" y="188" font-size="8" fill="#1A3050" font-weight="900" font-family="Nunito,Arial">💀 REX</text>
+        <!-- Metal bracelets -->
+        <rect x="54" y="188" width="17" height="5" rx="2.5" fill="#A8A8A8"/>
+        <rect x="109" y="188" width="17" height="5" rx="2.5" fill="#A8A8A8"/>
+
+        <!-- Bone-shaped guitar -->
+        <rect x="117" y="158" width="9" height="48" rx="3.5" fill="#8B6914"/>
+        <circle cx="121.5" cy="152" r="10" fill="#9B7924"/>
+        <circle cx="121.5" cy="206" r="11" fill="#9B7924"/>
+        <!-- Spikes at top -->
+        <polygon points="129,149 134,140 131,150" fill="#C0C0C0"/>
+        <polygon points="114,149 109,140 112,150" fill="#C0C0C0"/>
+        <!-- Strings -->
+        <line x1="119" y1="162" x2="119" y2="194" stroke="#C0C0C0" stroke-width="0.9"/>
+        <line x1="121.5" y1="162" x2="121.5" y2="194" stroke="#C0C0C0" stroke-width="0.9"/>
+        <line x1="124" y1="162" x2="124" y2="194" stroke="#C0C0C0" stroke-width="0.9"/>
+
+        <!-- Paw holding guitar -->
+        <circle cx="115" cy="180" r="9" fill="#D4942A"/>
+
+        <!-- Legs -->
+        <rect x="60" y="206" width="22" height="15" rx="7" fill="#4A6FA5"/>
+        <rect x="98" y="206" width="22" height="15" rx="7" fill="#4A6FA5"/>
+      </svg>
+    </div>
+    <div class="name-en">Rex</div>
+    <div class="name-zh">摇滚主唱 · Rock Star</div>
+    <div class="tags">
+      <span class="tag sweet">💗 粉色爱心墨镜</span>
+      <span class="tag cool">🎸 骨头电吉他</span>
+    </div>
+  </div>
+
+  <!-- ⑤ Zane · 涂鸦大触 -->
+  <div class="card" style="--c:#FF6B35">
+    <span class="num">No.05</span>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 180 215" xmlns="http://www.w3.org/2000/svg">
+        <!-- Ears -->
+        <ellipse cx="44" cy="106" rx="26" ry="37" fill="#B87220" transform="rotate(-14,44,106)"/>
+        <ellipse cx="136" cy="106" rx="26" ry="37" fill="#B87220" transform="rotate(14,136,106)"/>
+        <ellipse cx="44" cy="106" rx="17" ry="26" fill="#E0A060" transform="rotate(-14,44,106)"/>
+        <ellipse cx="136" cy="106" rx="17" ry="26" fill="#E0A060" transform="rotate(14,136,106)"/>
+
+        <!-- Head -->
+        <circle cx="90" cy="108" r="60" fill="#D4942A"/>
+
+        <!-- Paint smears on face -->
+        <ellipse cx="58" cy="110" rx="14" ry="7" fill="#FF6B35" opacity="0.72" transform="rotate(-20,58,110)"/>
+        <ellipse cx="122" cy="106" rx="12" ry="6" fill="#00B4D8" opacity="0.72" transform="rotate(15,122,106)"/>
+        <ellipse cx="63" cy="122" rx="8" ry="4" fill="#A855F7" opacity="0.7" transform="rotate(10,63,122)"/>
+        <ellipse cx="118" cy="118" rx="6" ry="3" fill="#FFD700" opacity="0.7" transform="rotate(-15,118,118)"/>
+
+        <!-- Muzzle -->
+        <ellipse cx="90" cy="126" rx="32" ry="23" fill="#E8C07A"/>
+
+        <!-- Eyes -->
+        <circle cx="72" cy="103" r="12" fill="#2D1A0F"/>
+        <circle cx="108" cy="103" r="12" fill="#2D1A0F"/>
+        <circle cx="76" cy="99" r="4.5" fill="white"/>
+        <circle cx="112" cy="99" r="4.5" fill="white"/>
+        <circle cx="77" cy="98" r="1.8" fill="#2D1A0F"/>
+        <circle cx="113" cy="98" r="1.8" fill="#2D1A0F"/>
+
+        <!-- Nose -->
+        <ellipse cx="90" cy="119" rx="10" ry="7" fill="#1A0D08"/>
+
+        <!-- BIG pink bubble gum -->
+        <circle cx="106" cy="110" r="22" fill="rgba(255,105,180,0.88)" stroke="#FF69B4" stroke-width="1.5"/>
+        <ellipse cx="99" cy="101" rx="7" ry="5" fill="rgba(255,255,255,0.55)"/>
+        <!-- Gum at mouth -->
+        <rect x="85" y="126" width="12" height="6" rx="3" fill="#FF69B4"/>
+
+        <!-- Body: cargo pants + crop -->
+        <ellipse cx="90" cy="187" rx="47" ry="30" fill="#D4942A"/>
+        <!-- Crop top (yellow) -->
+        <rect x="62" y="160" width="56" height="22" rx="7" fill="#FFF380"/>
+        <!-- Cargo pants (green) -->
+        <rect x="58" y="178" width="64" height="46" rx="7" fill="#6B7C4A"/>
+        <rect x="58" y="183" width="20" height="18" rx="4" fill="#5A6B3A"/>
+        <rect x="102" y="183" width="20" height="18" rx="4" fill="#5A6B3A"/>
+        <!-- Silver chain -->
+        <path d="M66,178 Q80,188 90,178 Q100,188 114,178" fill="none" stroke="#C0C0C0" stroke-width="3" stroke-linecap="round"/>
+
+        <!-- Left spray can (orange) -->
+        <rect x="18" y="172" width="20" height="38" rx="6" fill="#FF6B35"/>
+        <ellipse cx="28" cy="172" rx="10" ry="5" fill="#E85A20"/>
+        <rect x="25" y="164" width="6" height="9" rx="2" fill="#D0D0D0"/>
+        <circle cx="22" cy="161" r="4" fill="#FF6B35" opacity="0.45"/>
+        <circle cx="19" cy="155" r="3" fill="#FF6B35" opacity="0.3"/>
+        <circle cx="26" cy="153" r="3" fill="#FF6B35" opacity="0.3"/>
+        <!-- Left paw -->
+        <circle cx="38" cy="178" r="9" fill="#C07820"/>
+
+        <!-- Right spray can (purple) -->
+        <rect x="142" y="172" width="20" height="38" rx="6" fill="#A855F7"/>
+        <ellipse cx="152" cy="172" rx="10" ry="5" fill="#9740E0"/>
+        <rect x="149" y="164" width="6" height="9" rx="2" fill="#D0D0D0"/>
+        <!-- Right paw -->
+        <circle cx="134" cy="178" r="9" fill="#C07820"/>
+
+        <!-- GOLDEN oil drum base -->
+        <ellipse cx="90" cy="212" rx="34" ry="10" fill="#555"/>
+        <rect x="56" y="202" width="68" height="12" rx="4" fill="#666"/>
+        <text x="62" y="211" font-size="8" fill="#FFF380" font-weight="900" font-family="Nunito,Arial">GOLDEN</text>
+
+        <!-- Legs -->
+        <rect x="60" y="204" width="20" height="14" rx="6" fill="#6B7C4A"/>
+        <rect x="100" y="204" width="20" height="14" rx="6" fill="#6B7C4A"/>
+      </svg>
+    </div>
+    <div class="name-en">Zane</div>
+    <div class="name-zh">涂鸦大触 · Graffiti Artist</div>
+    <div class="tags">
+      <span class="tag sweet">🫧 粉色泡泡糖</span>
+      <span class="tag cool">🎨 双手喷漆罐</span>
+    </div>
+  </div>
+
+  <!-- ⑥ Cody · 街舞达人 -->
+  <div class="card" style="--c:#E67E22">
+    <span class="num">No.06</span>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 180 215" xmlns="http://www.w3.org/2000/svg">
+        <!-- Ears -->
+        <ellipse cx="44" cy="106" rx="26" ry="37" fill="#B87220" transform="rotate(-14,44,106)"/>
+        <ellipse cx="136" cy="106" rx="26" ry="37" fill="#B87220" transform="rotate(14,136,106)"/>
+        <ellipse cx="44" cy="106" rx="17" ry="26" fill="#E0A060" transform="rotate(-14,44,106)"/>
+        <ellipse cx="136" cy="106" rx="17" ry="26" fill="#E0A060" transform="rotate(14,136,106)"/>
+
+        <!-- Head -->
+        <circle cx="90" cy="108" r="60" fill="#D4942A"/>
+
+        <!-- Paisley bandana on forehead -->
+        <rect x="36" y="72" width="108" height="24" rx="5" fill="#1A1A2A"/>
+        <rect x="36" y="76" width="108" height="16" rx="4" fill="#252535"/>
+        <!-- Paisley pattern (simplified) -->
+        <ellipse cx="58" cy="84" rx="7" ry="3.5" fill="white" opacity="0.28" transform="rotate(-30,58,84)"/>
+        <ellipse cx="80" cy="82" rx="6" ry="3" fill="white" opacity="0.28" transform="rotate(20,80,82)"/>
+        <ellipse cx="100" cy="84" rx="7" ry="3.5" fill="white" opacity="0.28" transform="rotate(-15,100,84)"/>
+        <ellipse cx="122" cy="82" rx="6" ry="3" fill="white" opacity="0.28" transform="rotate(25,122,82)"/>
+        <!-- Bandana knot at back (shown as tabs) -->
+        <rect x="24" y="78" width="12" height="8" rx="3" fill="#1A1A2A"/>
+        <rect x="144" y="78" width="12" height="8" rx="3" fill="#1A1A2A"/>
+
+        <!-- Muzzle -->
+        <ellipse cx="90" cy="126" rx="32" ry="23" fill="#E8C07A"/>
+
+        <!-- Eyes -->
+        <circle cx="72" cy="103" r="12" fill="#2D1A0F"/>
+        <circle cx="108" cy="103" r="12" fill="#2D1A0F"/>
+        <circle cx="76" cy="99" r="4.5" fill="white"/>
+        <circle cx="112" cy="99" r="4.5" fill="white"/>
+        <circle cx="77" cy="98" r="1.8" fill="#2D1A0F"/>
+        <circle cx="113" cy="98" r="1.8" fill="#2D1A0F"/>
+
+        <!-- Nose -->
+        <ellipse cx="90" cy="119" rx="10" ry="7" fill="#1A0D08"/>
+
+        <!-- Big happy tongue -->
+        <path d="M79,128 Q90,145 101,128" fill="#E87A8A"/>
+        <line x1="90" y1="128" x2="90" y2="145" stroke="#C05870" stroke-width="2.2"/>
+
+        <!-- Body: short sports jacket + belly -->
+        <ellipse cx="90" cy="188" rx="47" ry="30" fill="#D4942A"/>
+        <!-- Short jacket (yellow) -->
+        <rect x="60" y="161" width="60" height="30" rx="10" fill="#E67E22"/>
+        <line x1="90" y1="161" x2="90" y2="191" stroke="#D06810" stroke-width="2"/>
+        <!-- Belly showing below jacket! -->
+        <ellipse cx="90" cy="190" rx="24" ry="14" fill="#E8C07A"/>
+        <!-- Belly button dot -->
+        <circle cx="90" cy="190" r="2.5" fill="#D4A060"/>
+
+        <!-- Dad shoes (exaggerated chunky) -->
+        <rect x="55" y="205" width="32" height="16" rx="7" fill="white"/>
+        <rect x="55" y="205" width="32" height="7" rx="4" fill="#E67E22"/>
+        <rect x="93" y="205" width="32" height="16" rx="7" fill="white"/>
+        <rect x="93" y="205" width="32" height="7" rx="4" fill="#E67E22"/>
+
+        <!-- Boombox on shoulder -->
+        <rect x="110" y="134" width="62" height="36" rx="7" fill="#2A2A2A"/>
+        <rect x="113" y="137" width="56" height="30" rx="5" fill="#181818"/>
+        <!-- Left speaker (heart!) -->
+        <path d="M118,143 Q118,137 124,137 Q130,137 130,143 Q130,149 124,155 Q118,149 118,143 Z" fill="#3A3A3A"/>
+        <path d="M119.5,143 Q119.5,139 124,139 Q128.5,139 128.5,143 Q128.5,148 124,153 Q119.5,148 119.5,143 Z" fill="#555"/>
+        <!-- Right speaker (heart!) -->
+        <path d="M138,143 Q138,137 144,137 Q150,137 150,143 Q150,149 144,155 Q138,149 138,143 Z" fill="#3A3A3A"/>
+        <path d="M139.5,143 Q139.5,139 144,139 Q148.5,139 148.5,143 Q148.5,148 144,153 Q139.5,148 139.5,143 Z" fill="#555"/>
+        <!-- EQ bars -->
+        <rect x="133" y="144" width="3.5" height="9" rx="1" fill="#E67E22"/>
+        <rect x="137.5" y="141" width="3.5" height="12" rx="1" fill="#E67E22" opacity="0.7"/>
+        <!-- Shoulder paw -->
+        <circle cx="110" cy="150" r="10" fill="#C07820"/>
+      </svg>
+    </div>
+    <div class="name-en">Cody</div>
+    <div class="name-zh">街舞达人 · Street Dancer</div>
+    <div class="tags">
+      <span class="tag sweet">🐾 圆圆露出的肚皮</span>
+      <span class="tag cool">📻 爱心喇叭Boombox</span>
+    </div>
+  </div>
+
+  <!-- ⑦ Jace · 奶茶骑士 -->
+  <div class="card" style="--c:#8B5E3C">
+    <span class="num">No.07</span>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 180 215" xmlns="http://www.w3.org/2000/svg">
+        <!-- Aviator goggles (pushed up on forehead) -->
+        <rect x="48" y="58" width="84" height="22" rx="9" fill="#8B5E3C"/>
+        <circle cx="70" cy="69" r="13" fill="rgba(193,175,110,0.65)"/>
+        <circle cx="70" cy="69" r="13" fill="none" stroke="#8B5E3C" stroke-width="2.8"/>
+        <circle cx="110" cy="69" r="13" fill="rgba(193,175,110,0.65)"/>
+        <circle cx="110" cy="69" r="13" fill="none" stroke="#8B5E3C" stroke-width="2.8"/>
+        <!-- Goggle bridge -->
+        <line x1="83" y1="69" x2="97" y2="69" stroke="#8B5E3C" stroke-width="2.8"/>
+        <!-- Goggle strap -->
+        <line x1="35" y1="67" x2="48" y2="67" stroke="#8B5E3C" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="132" y1="67" x2="145" y2="67" stroke="#8B5E3C" stroke-width="3.5" stroke-linecap="round"/>
+
+        <!-- Ears -->
+        <ellipse cx="44" cy="110" rx="26" ry="37" fill="#B87220" transform="rotate(-14,44,110)"/>
+        <ellipse cx="136" cy="110" rx="26" ry="37" fill="#B87220" transform="rotate(14,136,110)"/>
+        <ellipse cx="44" cy="110" rx="17" ry="26" fill="#E0A060" transform="rotate(-14,44,110)"/>
+        <ellipse cx="136" cy="110" rx="17" ry="26" fill="#E0A060" transform="rotate(14,136,110)"/>
+
+        <!-- Head -->
+        <circle cx="90" cy="110" r="59" fill="#D4942A"/>
+
+        <!-- Muzzle -->
+        <ellipse cx="90" cy="128" rx="32" ry="23" fill="#E8C07A"/>
+
+        <!-- Eyes -->
+        <circle cx="72" cy="106" r="12" fill="#2D1A0F"/>
+        <circle cx="108" cy="106" r="12" fill="#2D1A0F"/>
+        <circle cx="76" cy="102" r="4.5" fill="white"/>
+        <circle cx="112" cy="102" r="4.5" fill="white"/>
+        <circle cx="77" cy="101" r="1.8" fill="#2D1A0F"/>
+        <circle cx="113" cy="101" r="1.8" fill="#2D1A0F"/>
+
+        <!-- Nose -->
+        <ellipse cx="90" cy="121" rx="10" ry="7" fill="#1A0D08"/>
+
+        <!-- Cream foam on chin! -->
+        <ellipse cx="90" cy="143" rx="14" ry="8" fill="white"/>
+        <ellipse cx="90" cy="141" rx="9" ry="5.5" fill="rgba(255,255,255,0.8)"/>
+
+        <!-- Tongue (small, behind cream) -->
+        <path d="M83,130 Q90,141 97,130" fill="#E87A8A"/>
+        <line x1="90" y1="130" x2="90" y2="141" stroke="#C05870" stroke-width="2"/>
+
+        <!-- Body: ripped jeans -->
+        <ellipse cx="90" cy="188" rx="47" ry="30" fill="#D4942A"/>
+        <!-- Jeans -->
+        <rect x="57" y="168" width="66" height="46" rx="7" fill="#4472C4"/>
+        <!-- Rips -->
+        <rect x="63" y="174" width="24" height="3.5" rx="1.5" fill="#3361B3"/>
+        <rect x="65" y="180" width="19" height="2.5" rx="1" fill="#3361B3"/>
+        <rect x="94" y="176" width="22" height="3.5" rx="1.5" fill="#3361B3"/>
+        <!-- Threads in rips -->
+        <line x1="65" y1="174" x2="87" y2="174" stroke="rgba(200,210,255,0.5)" stroke-width="1.2"/>
+        <line x1="67" y1="180" x2="84" y2="180" stroke="rgba(200,210,255,0.5)" stroke-width="1.2"/>
+
+        <!-- Big boba tea cup -->
+        <path d="M118,157 L112,210 L153,210 L147,157 Z" fill="rgba(40,20,8,0.85)"/>
+        <!-- Brown sugar layer -->
+        <path d="M120,170 Q130,163 145,168" fill="none" stroke="#8B4513" stroke-width="2.5" opacity="0.9"/>
+        <!-- Milk tea interior -->
+        <rect x="113" y="172" width="39" height="38" fill="#3D1F0A" opacity="0.95"/>
+        <!-- Black sugar pearl bubbles -->
+        <circle cx="122" cy="200" r="4.5" fill="#180800"/>
+        <circle cx="133" cy="204" r="4.5" fill="#180800"/>
+        <circle cx="143" cy="200" r="4.5" fill="#180800"/>
+        <circle cx="127" cy="208" r="4.5" fill="#180800"/>
+        <circle cx="139" cy="208" r="4.5" fill="#180800"/>
+        <!-- Cup lid dome -->
+        <ellipse cx="132.5" cy="159" rx="19.5" ry="6" fill="#C07820"/>
+        <!-- Straw (black & white stripes) -->
+        <rect x="130" y="143" width="5.5" height="34" rx="2.5" fill="white"/>
+        <rect x="130" y="147" width="5.5" height="5" rx="1" fill="#1A1A1A"/>
+        <rect x="130" y="157" width="5.5" height="5" rx="1" fill="#1A1A1A"/>
+        <rect x="130" y="167" width="5.5" height="5" rx="1" fill="#1A1A1A"/>
+        <!-- Paw holding cup -->
+        <circle cx="117" cy="178" r="9" fill="#C07820"/>
+
+        <!-- Legs -->
+        <rect x="60" y="207" width="22" height="14" rx="6" fill="#4472C4"/>
+        <rect x="98" y="207" width="22" height="14" rx="6" fill="#4472C4"/>
+      </svg>
+    </div>
+    <div class="name-en">Jace</div>
+    <div class="name-zh">奶茶骑士 · Boba Rider</div>
+    <div class="tags">
+      <span class="tag sweet">🫧 下巴一点奶泡</span>
+      <span class="tag cool">🧋 超大黑糖珍珠奶茶</span>
+    </div>
+  </div>
+
+  <!-- ⑧ Toby · 霓虹打碟手 -->
+  <div class="card" style="--c:#00C875">
+    <span class="num">No.08</span>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 180 215" xmlns="http://www.w3.org/2000/svg">
+        <!-- Ears -->
+        <ellipse cx="44" cy="106" rx="26" ry="37" fill="#B87220" transform="rotate(-14,44,106)"/>
+        <ellipse cx="136" cy="106" rx="26" ry="37" fill="#B87220" transform="rotate(14,136,106)"/>
+        <ellipse cx="44" cy="106" rx="17" ry="26" fill="#E0A060" transform="rotate(-14,44,106)"/>
+        <ellipse cx="136" cy="106" rx="17" ry="26" fill="#E0A060" transform="rotate(14,136,106)"/>
+
+        <!-- Head -->
+        <circle cx="90" cy="108" r="60" fill="#D4942A"/>
+
+        <!-- Venetian-blind futuristic glasses -->
+        <rect x="48" y="92" width="84" height="22" rx="5" fill="#1A1A1A" opacity="0.95"/>
+        <!-- Slats -->
+        <line x1="50" y1="97"  x2="130" y2="97"  stroke="#00FF88" stroke-width="2"   opacity="0.85"/>
+        <line x1="50" y1="102" x2="130" y2="102" stroke="#00FF88" stroke-width="2"   opacity="0.85"/>
+        <line x1="50" y1="107" x2="130" y2="107" stroke="#00FF88" stroke-width="2"   opacity="0.85"/>
+        <line x1="50" y1="112" x2="130" y2="112" stroke="#00FF88" stroke-width="1.5" opacity="0.65"/>
+        <!-- Glow frame -->
+        <rect x="48" y="92" width="84" height="22" rx="5" fill="none" stroke="#00FF88" stroke-width="2.5" opacity="0.55"/>
+        <!-- Side pieces -->
+        <line x1="32" y1="103" x2="48" y2="103" stroke="#1A1A1A" stroke-width="3" stroke-linecap="round"/>
+        <line x1="132" y1="103" x2="148" y2="103" stroke="#1A1A1A" stroke-width="3" stroke-linecap="round"/>
+
+        <!-- Neon green silk scarf (sailor knot) -->
+        <rect x="60" y="150" width="60" height="14" rx="5" fill="#00AA60"/>
+        <!-- Sailor knot -->
+        <path d="M80,150 Q90,143 100,150 Q90,160 80,150 Z" fill="#00FF88"/>
+        <!-- Trailing scarf ends -->
+        <path d="M80,158 Q74,168 70,180" fill="none" stroke="#00AA60" stroke-width="6" stroke-linecap="round"/>
+        <path d="M100,158 Q106,168 110,180" fill="none" stroke="#00AA60" stroke-width="6" stroke-linecap="round"/>
+
+        <!-- Muzzle -->
+        <ellipse cx="90" cy="127" rx="32" ry="23" fill="#E8C07A"/>
+
+        <!-- Nose -->
+        <ellipse cx="90" cy="120" rx="10" ry="7" fill="#1A0D08"/>
+
+        <!-- Tongue -->
+        <path d="M81,129 Q90,143 99,129" fill="#E87A8A"/>
+        <line x1="90" y1="129" x2="90" y2="143" stroke="#C05870" stroke-width="2"/>
+
+        <!-- Body: shiny down jacket -->
+        <ellipse cx="90" cy="188" rx="47" ry="30" fill="#D4942A"/>
+        <rect x="58" y="165" width="64" height="44" rx="12" fill="#1A1A2E"/>
+        <!-- Puffy segments (shine effect) -->
+        <rect x="58" y="165" width="64" height="12" rx="6" fill="#22223F"/>
+        <rect x="58" y="179" width="64" height="12" rx="6" fill="#22223F"/>
+        <rect x="58" y="193" width="64" height="12" rx="6" fill="#22223F"/>
+        <!-- Jacket shine line -->
+        <path d="M64,168 Q90,160 116,168" fill="none" stroke="rgba(120,140,255,0.4)" stroke-width="2.5"/>
+
+        <!-- DJ Turntable -->
+        <rect x="46" y="194" width="88" height="22" rx="7" fill="#111"/>
+        <!-- Colorful vinyl record -->
+        <circle cx="76" cy="203" r="15" fill="#1A1A1A"/>
+        <circle cx="76" cy="203" r="12" fill="#222"/>
+        <circle cx="76" cy="203" r="9"  fill="#FF6BAE" opacity="0.75"/>
+        <circle cx="76" cy="203" r="6"  fill="#A855F7" opacity="0.75"/>
+        <circle cx="76" cy="203" r="3"  fill="silver"/>
+        <!-- Needle arm -->
+        <line x1="92" y1="192" x2="82" y2="202" stroke="#C0C0C0" stroke-width="2" stroke-linecap="round"/>
+        <!-- Crossfader -->
+        <rect x="98" y="199" width="28" height="6" rx="3" fill="#333"/>
+        <rect x="110" y="197" width="6" height="10" rx="3" fill="#00FF88"/>
+        <!-- Knobs -->
+        <circle cx="102" cy="210" r="4.5" fill="#333"/>
+        <circle cx="116" cy="210" r="4.5" fill="#00FF88" opacity="0.9"/>
+        <circle cx="128" cy="210" r="4.5" fill="#333"/>
+        <!-- Paw scratching -->
+        <circle cx="84" cy="199" r="8" fill="#C07820" opacity="0.9"/>
+
+        <!-- Legs -->
+        <rect x="60" y="208" width="20" height="13" rx="6" fill="#1A1A2E"/>
+        <rect x="100" y="208" width="20" height="13" rx="6" fill="#1A1A2E"/>
+      </svg>
+    </div>
+    <div class="name-en">Toby</div>
+    <div class="name-zh">霓虹打碟手 · Neon DJ</div>
+    <div class="tags">
+      <span class="tag sweet">💚 荧光绿丝巾水手结</span>
+      <span class="tag cool">🎧 百叶窗发光眼镜</span>
+    </div>
+  </div>
+
+  <!-- ⑨ Duke · 暗夜派对王 (HIDDEN) -->
+  <div class="card hidden-card" style="--c:#FFD700">
+    <span class="num">No.??</span>
+    <span class="hidden-badge">✦ HIDDEN ✦</span>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 180 215" xmlns="http://www.w3.org/2000/svg">
+        <!-- 3-tier melting cake base -->
+        <rect x="48" y="148" width="84" height="18" rx="5" fill="#4A1A90"/>
+        <rect x="54" y="164" width="72" height="18" rx="5" fill="#3A1278"/>
+        <rect x="62" y="180" width="56" height="18" rx="5" fill="#2D0E60"/>
+        <!-- Pumpkin lantern decorations on cake -->
+        <ellipse cx="70" cy="182" rx="8" ry="7" fill="#FF8C00" opacity="0.65"/>
+        <path d="M66,180 L68,175 L70,180 Z" fill="#CC6600" opacity="0.65"/>
+        <path d="M70,180 L72,175 L74,180 Z" fill="#CC6600" opacity="0.65"/>
+        <ellipse cx="110" cy="182" rx="8" ry="7" fill="#FF8C00" opacity="0.65"/>
+        <path d="M106,180 L108,175 L110,180 Z" fill="#CC6600" opacity="0.65"/>
+        <path d="M110,180 L112,175 L114,180 Z" fill="#CC6600" opacity="0.65"/>
+        <!-- Gold star on cake -->
+        <text x="82" y="162" font-size="10" fill="#FFD700" opacity="0.75">✦</text>
+        <text x="82" y="177" font-size="10" fill="#FF69B4" opacity="0.65">✦</text>
+
+        <!-- Cape (black outside, pink inside) -->
+        <path d="M32,140 Q28,170 40,210 Q90,186 90,186 Q90,186 140,210 Q152,170 148,140 Z" fill="#1A0A30"/>
+        <path d="M52,152 Q50,178 58,210 Q90,188 90,188 Q90,188 122,210 Q130,178 128,152 Z" fill="#FF69B4" opacity="0.55"/>
+        <!-- Cape clasp -->
+        <circle cx="90" cy="147" r="9" fill="#FFD700"/>
+        <circle cx="90" cy="147" r="6" fill="#FF69B4"/>
+
+        <!-- Ears -->
+        <ellipse cx="44" cy="100" rx="26" ry="37" fill="#A06010" transform="rotate(-14,44,100)"/>
+        <ellipse cx="136" cy="100" rx="26" ry="37" fill="#A06010" transform="rotate(14,136,100)"/>
+        <ellipse cx="44" cy="100" rx="17" ry="26" fill="#C88040" transform="rotate(-14,44,100)"/>
+        <ellipse cx="136" cy="100" rx="17" ry="26" fill="#C88040" transform="rotate(14,136,100)"/>
+
+        <!-- Head (slightly darker golden) -->
+        <circle cx="90" cy="103" r="59" fill="#C08820"/>
+
+        <!-- Crown (tilted, black gold) -->
+        <g transform="rotate(-9, 90, 62)">
+          <rect x="48" y="58" width="84" height="20" rx="5" fill="#1A1000"/>
+          <!-- Crown points -->
+          <polygon points="53,58 61,34 69,58" fill="#1A1000"/>
+          <polygon points="71,58 81,28 91,58" fill="#1A1000"/>
+          <polygon points="90,58 100,28 110,58" fill="#1A1000"/>
+          <polygon points="111,58 119,34 127,58" fill="#1A1000"/>
+          <!-- Gold trim -->
+          <rect x="48" y="58" width="84" height="5" rx="2.5" fill="#FFD700"/>
+          <!-- Gems -->
+          <circle cx="61" cy="38" r="5.5" fill="#FFD700"/>
+          <circle cx="81" cy="30" r="7"   fill="#FF69B4"/>
+          <circle cx="100" cy="30" r="7"  fill="#FF69B4"/>
+          <circle cx="119" cy="38" r="5.5" fill="#FFD700"/>
+          <!-- Central large gem (pink) -->
+          <polygon points="82,24 90,14 98,24 95,36 85,36" fill="#FF69B4"/>
+          <polygon points="85,26 90,19 95,26 93,34 87,34" fill="#FF99BB"/>
+        </g>
+
+        <!-- Muzzle -->
+        <ellipse cx="92" cy="122" rx="31" ry="22" fill="#D8AA68"/>
+
+        <!-- Left eye: black lace eye patch -->
+        <ellipse cx="72" cy="100" rx="17" ry="13" fill="#1A0A22"/>
+        <ellipse cx="72" cy="100" rx="15" ry="11" fill="none" stroke="#4A2060" stroke-width="1.5" stroke-dasharray="2.5,2"/>
+        <line x1="54" y1="95" x2="44" y2="90" stroke="#1A0A22" stroke-width="2.5"/>
+        <line x1="54" y1="106" x2="44" y2="111" stroke="#1A0A22" stroke-width="2.5"/>
+
+        <!-- Right eye (sparkly!) -->
+        <circle cx="112" cy="100" r="12" fill="#2D1A0F"/>
+        <circle cx="116" cy="96"  r="4.5" fill="white"/>
+        <circle cx="117" cy="95"  r="1.8" fill="#2D1A0F"/>
+        <!-- Extra sparkle -->
+        <circle cx="106" cy="93" r="2" fill="white" opacity="0.7"/>
+
+        <!-- Nose (slightly off-center for head tilt) -->
+        <ellipse cx="94" cy="115" rx="9" ry="6.5" fill="#1A0D08"/>
+
+        <!-- Killer head-tilt smile -->
+        <path d="M76,124 Q92,136 106,120" fill="none" stroke="#8B5E20" stroke-width="2.8" stroke-linecap="round"/>
+
+        <!-- Magic staff -->
+        <rect x="140" y="52" width="7" height="132" rx="3.5" fill="#8B6914"/>
+        <!-- Pumpkin lantern on top of staff -->
+        <ellipse cx="143.5" cy="52" rx="18" ry="16" fill="#FF8C00"/>
+        <!-- Pumpkin face -->
+        <path d="M137,48 L139,43 L141,48 Z" fill="#180800"/>
+        <path d="M146,48 L148,43 L150,48 Z" fill="#180800"/>
+        <path d="M135,55 Q143.5,60 152,55" fill="none" stroke="#180800" stroke-width="2.2"/>
+        <!-- Pumpkin glow -->
+        <ellipse cx="143.5" cy="52" rx="23" ry="20" fill="none" stroke="#FF8C00" stroke-width="4" opacity="0.25"/>
+        <!-- Tiny golden dog on top of pumpkin -->
+        <circle cx="143.5" cy="34" r="9"  fill="#FFD700"/>
+        <circle cx="140"   cy="28" r="3.5" fill="#FFD700"/>
+        <circle cx="147"   cy="28" r="3.5" fill="#FFD700"/>
+        <!-- Paw on staff -->
+        <circle cx="138" cy="152" r="10" fill="#A06010"/>
+
+        <!-- Legs (hidden by cape/cake) -->
+        <rect x="60" y="207" width="20" height="14" rx="6" fill="#2D0E60"/>
+        <rect x="100" y="207" width="20" height="14" rx="6" fill="#2D0E60"/>
+      </svg>
+    </div>
+    <div class="name-en">Duke</div>
+    <div class="name-zh">暗夜派对王 · The Night King</div>
+    <div class="tags">
+      <span class="tag sweet">👑 黑金镶粉宝石皇冠</span>
+      <span class="tag cool">🎃 夜光南瓜魔法杖</span>
+    </div>
+  </div>
+
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <p>Jillian's Puppy Toys &nbsp;·&nbsp; Golden Cool 金毛甜酷派对系列 &nbsp;·&nbsp; 8 Regular + 1 Hidden ✦</p>
+  <p style="margin-top:6px;font-size:.75rem;opacity:.7">Sweet &amp; Cool · For the puppy who's secretly a rebel 🐾</p>
+</footer>
+
+<script>
+  // Sparkle burst on card click
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('click', e => {
+      const colors = ['#FF6BAE','#A855F7','#FFD700','#00FF88','#00B4D8','#FF6B35'];
+      for (let i = 0; i < 10; i++) {
+        const spark = document.createElement('div');
+        Object.assign(spark.style, {
+          position: 'fixed',
+          left: e.clientX + 'px',
+          top:  e.clientY + 'px',
+          width: '9px', height: '9px',
+          background: colors[Math.floor(Math.random() * colors.length)],
+          borderRadius: '50%',
+          pointerEvents: 'none',
+          zIndex: '9999'
+        });
+        document.body.appendChild(spark);
+        const angle = (i / 10) * Math.PI * 2;
+        const dist  = 45 + Math.random() * 35;
+        spark.animate([
+          { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+          { transform: `translate(calc(-50% + ${Math.cos(angle)*dist}px), calc(-50% + ${Math.sin(angle)*dist}px)) scale(0)`, opacity: 0 }
+        ], { duration: 650, easing: 'ease-out' }).onfinish = () => spark.remove();
+      }
+    });
+  });
+</script>
+</body>
+</html>
